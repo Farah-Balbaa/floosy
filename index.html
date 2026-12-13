@@ -28,7 +28,7 @@ body{background-color:var(--bg)}button,nav button.on{background:var(--b);color:v
 <section id="home"><p>أهلاً بيكي، خطوة صغيرة النهارده بتفرق</p><svg class="arch" viewBox="0 0 346 70" preserveAspectRatio="none" aria-hidden="true"><path d="M0 70C0 28 104 40 173 0C242 40 346 28 346 70Z" style="fill:var(--q)"/></svg><div class="hero" id="qc">حديث اليوم<p id="hd" style="font:700 25px/1.8 'El Messiri',serif"></p><small id="hs"></small></div>
 <div class="card"><b>فكرة النهارده</b><p id="tip"></p></div>
 <button style="font:700 18px 'El Messiri',serif" onclick="go('padd')">سجّلي معاملة</button><button onclick="sync()">مزامنة</button>
-<details><summary>الإعدادات</summary><input id="url" placeholder="رابط Apps Script"><input id="key" placeholder="المفتاح"><label>لون الخلفية<input type="color" id="cbg"></label><label>لون الأزرار<input type="color" id="cb"></label><label>لون كارت الحديث<input type="color" id="cq"></label><label>لون رسالة التحميل<input type="color" id="cs"></label></details></section>
+<details><summary>الإعدادات</summary><input id="url" placeholder="رابط Apps Script"><input id="key" placeholder="المفتاح"><label>لون الخلفية<input type="color" id="cbg"></label><label>لون الأزرار<input type="color" id="cb"></label><label>لون كارت الحديث<input type="color" id="cq"></label><label>لون رسالة التحميل<input type="color" id="cs"></label><label>السبب يظهر في الليست لو اتكرر كام مرة<select id="minn"><option>1</option><option>2</option><option>3</option></select></label></details></section>
 <section id="padd" hidden><h2>معاملة جديدة</h2><form id="f">
 <select name="type"><option>مصروف</option><option>دخل</option></select>
 <input name="amount" inputmode="decimal" placeholder="المبلغ">
@@ -97,7 +97,7 @@ fm.innerHTML='<option value="">كل الشهور</option>'+[...Array(12)].map((_
 fm.value=today().slice(5,7);fm.onchange=fy.onchange=ft.onchange=()=>render();
 let gone=L('gone'),act=[];
 const lists=()=>[[f.pick,f.what,f.type.value==='دخل'?7:8,f.type.value==='دخل'?'اختاري مصدر الدخل':'اختاري سبب المصروف'],[f.who,f.payer,6,'مين هيدفع؟']];
-function fillPick(){for(const[sel,inp,i,t]of lists()){const old=sel.value,v=[...new Set(Object.values(rows).filter(r=>r[16]!=='1'&&r[1].includes('-')&&r[i]&&!gone.includes(i+'|'+r[i])).map(r=>r[i]))].sort((a,b)=>a.localeCompare(b,'ar'));
+function fillPick(){const min=+localStorage.getItem('min')||2;for(const[sel,inp,i,t]of lists()){const all=Object.values(rows).filter(r=>r[16]!=='1'&&r[1].includes('-')&&r[i]).map(r=>r[i]);const old=sel.value,v=[...new Set(all)].filter(a=>!gone.includes(i+'|'+a)&&(i===7||all.filter(b=>b===a).length>=min)).sort((a,b)=>a.localeCompare(b,'ar'));
 sel.innerHTML='<option value="">'+t+'</option>'+v.map(a=>'<option value="'+esc(a)+'">'+esc(a)+'</option>').join('')+'<option value="__new">+ حاجة جديدة</option>';
 if(old==='__new'||v.includes(old))sel.value=old;inp.hidden=sel.value!=='__new'}}
 f.type.onchange=fillPick;f.pick.onchange=f.who.onchange=()=>fillPick();
@@ -134,14 +134,18 @@ charts.innerHTML='<div class="row">'+(am.value?'<button data-up="m">رجوع ل�
 +donut('رايحة فين',group(A,8,3),8)+donut('جاية منين',group(A,7,2),7)+donut('بتدفعي من',group(A,14,3),14)+donut('المنتجات حسب الفئة',group(A.filter(r=>r[10]),10,3),10)}
 let drill=null;
 const CLR=['#404d79','#bc8694','#ebae67','#90779e','#cea297'];
-function line(t,ms,ser){if(!ms.length)return '<p>مفيش بيانات</p>';const max=Math.max(1,...ser.flatMap(a=>a[1])),w=300/ms.length,x=i=>10+w*i+w/2,y=v=>130-v/max*105,n=' pointer-events="none" text-anchor="middle" font-size="10"';
-return '<div class="card"><b>'+esc(t)+'</b><div>'+ser.map(a=>'<span style="color:'+a[2]+'">● '+a[0]+'</span> ').join('')+'</div><svg viewBox="0 0 320 160" width="100%" direction="ltr">'
-+ms.map((m,i)=>'<rect data-m="'+m.slice(5)+'" x="'+(x(i)-w/2)+'" width="'+w+'" height="160" fill="'+(m.slice(5)===am.value?'#EBDFE9':'transparent')+'"/><text x="'+x(i)+'" y="152"'+n+'>شهر '+(+m.slice(5))+'</text>').join('')
-+ser.map(a=>'<polyline fill="none" stroke="'+a[2]+'" stroke-width="3" pointer-events="none" points="'+a[1].map((v,i)=>x(i)+','+y(v)).join(' ')+'"/>'+a[1].map((v,i)=>'<circle pointer-events="none" r="4" fill="'+a[2]+'" cx="'+x(i)+'" cy="'+y(v)+'"/>'+(ms.length<7?'<text x="'+x(i)+'" y="'+(y(v)-7)+'"'+n+'>'+fmt(v)+'</text>':'')).join('')).join('')+'</svg><small>دوسي على شهر عشان تشوفي تفاصيله</small></div>'}
+const MN=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+function line(t,ms,ser){if(!ms.length)return '<p>مفيش بيانات</p>';const max=Math.max(1,...ser.flatMap(a=>a[1])),x=i=>ms.length<2?180:65+i*(235/(ms.length-1)),y=v=>125-v/max*110,w=270/ms.length,nm=m=>MN[+m.slice(5)-1];
+return '<div class="card"><b>'+esc(t)+'</b><svg viewBox="0 0 320 150" width="100%" direction="ltr">'
++[0,.5,1].map(q=>'<line x1="45" x2="315" y1="'+y(max*q)+'" y2="'+y(max*q)+'" stroke="#E5D3CC"/><text x="40" y="'+(y(max*q)+3)+'" text-anchor="end" font-size="9">'+fmt(max*q)+'</text>').join('')
++ms.map((m,i)=>'<rect data-m="'+m.slice(5)+'" x="'+(x(i)-w/2)+'" width="'+w+'" height="150" fill="'+(m.slice(5)===am.value?'#90779e33':'transparent')+'"/><text pointer-events="none" x="'+x(i)+'" y="145" text-anchor="middle" font-size="10">'+(ms.length<7?nm(m):+m.slice(5))+'</text>').join('')
++ser.map(a=>'<polyline fill="none" stroke="'+a[2]+'" stroke-width="3" pointer-events="none" points="'+a[1].map((v,i)=>x(i)+','+y(v)).join(' ')+'"/>'+a[1].map((v,i)=>'<circle pointer-events="none" r="5" fill="'+a[2]+'" cx="'+x(i)+'" cy="'+y(v)+'"/>').join('')).join('')
++'</svg><table><tr><th>الشهر</th>'+ser.map(a=>'<th style="color:'+a[2]+'">● '+a[0]+'</th>').join('')+'</tr>'+ms.map((m,i)=>'<tr data-m="'+m.slice(5)+'"><td>'+nm(m)+'</td>'+ser.map(a=>'<td>'+fmt(a[1][i])+'</td>').join('')+'</tr>').join('')+'</table><small>دوسي على شهر عشان تشوفي تفاصيله</small></div>'}
 function donut(t,o,i){const e=Object.entries(o).sort((a,b)=>b[1]-a[1]),all=e.reduce((a,x)=>a+x[1],0);if(!all)return '';
-const tap=k=>' data-f="'+i+'" data-v="'+esc(k)+'"',top=e.length>6?[...e.slice(0,5),['',e.slice(5).reduce((a,x)=>a+x[1],0)]]:e;let c=0;
-const arcs=top.map(([k,v],n)=>{const p=v/all*100,a='<circle cx="21" cy="21" r="15.915" fill="none" stroke-width="8" stroke="'+(k?CLR[n%5]:'#c9bfb8')+'" stroke-dasharray="'+p+' '+(100-p)+'" stroke-dashoffset="'+(25-c)+'"'+(k?tap(k):'')+'/>';c+=p;return a}).join('');
-return '<div class="card"><b>'+t+'</b><svg viewBox="0 0 42 42" width="170" style="display:block;margin:8px auto">'+arcs+'<text x="21" y="23" text-anchor="middle" font-size="6">'+fmt(all)+'</text></svg>'+e.map(([k,v],n)=>'<div class="row"'+tap(k)+'><p><span style="color:'+(n<5||e.length<7?CLR[n%5]:'#c9bfb8')+'">● </span>'+esc(k)+'</p><b dir="ltr">'+fmt(v)+' · '+Math.round(v/all*100)+'%</b></div>').join('')+'</div>'}
+const more=e.length>4,top=more?[...e.slice(0,3),['',e.slice(3).reduce((a,x)=>a+x[1],0)]]:e,col=n=>n<(more?3:4)?CLR[n]:'#c9bfb8',pc=v=>Math.round(v/all*100)+'%';
+const tap=k=>k?' data-f="'+i+'" data-v="'+esc(k)+'"':'',leg=(k,v,c)=>'<div class="row"'+tap(k)+'><p><span style="color:'+c+'">● </span>'+esc(k||'باقي الحاجات')+'</p><b dir="ltr">'+fmt(v)+' · '+pc(v)+'</b></div>';let c=0;
+const arcs=top.map(([k,v],n)=>{const p=v/all*100,a='<circle cx="21" cy="21" r="15.915" fill="none" stroke-width="8" stroke="'+col(n)+'" stroke-dasharray="'+p+' '+(100-p)+'" stroke-dashoffset="'+(25-c)+'"'+tap(k)+'/>';c+=p;return a}).join('');
+return '<div class="card"><b>'+t+'</b><svg viewBox="0 0 42 42" width="170" style="display:block;margin:8px auto">'+arcs+'<text x="21" y="23" text-anchor="middle" font-size="6">'+fmt(all)+'</text></svg>'+top.map(([k,v],n)=>leg(k,v,col(n))).join('')+(more?'<details><summary>اعرضي الباقي</summary>'+e.slice(3).map(([k,v])=>leg(k,v,'#c9bfb8')).join('')+'</details>':'')+'</div>'}
 charts.onclick=ev=>{const t=ev.target.closest('[data-f],[data-m],[data-up],[data-id]');if(!t)return;const d=t.dataset;if(d.id)return del(d.id);
 if(d.up==='m')am.value='';if(d.up==='p')drill=null;if(d.m)am.value=am.value===d.m?'':d.m;if(d.f)drill=[+d.f,d.v];render();if(d.f&&charts.scrollIntoView)charts.scrollIntoView()};
 const sm=(a,i)=>a.reduce((x,r)=>x+ +r[i],0);
@@ -163,6 +167,7 @@ if(d.a==='move'){if(!others.length)return alert('اعملي برطمان تان�
 if(d.a==='done')box('مبروك! أقفل الهدف وأفضي البرطمان؟',0,null,()=>{fix();setSt(g,'اتحقق');if(v)addSav(-v,key(g))});
 if(d.a==='cancel')box('إلغاء '+g.name+'. الـ '+fmt(v)+' تروح فين؟',0,[['البرطمان','تفضل في البرطمان'],...others,...ACC.map(a=>[a,'تحويش '+a])],(n,to)=>{fix();setSt(g,'اتلغى');if(v)move(v,to)})};
 hist.onclick=e=>{const id=e.target.dataset.del;if(id)del(id)};
+minn.value=localStorage.getItem('min')||'2';minn.onchange=()=>{localStorage.setItem('min',minn.value);fillPick()};
 am.innerHTML=fm.innerHTML;am.value='';am.onchange=ay.onchange=()=>render();
 const ink=h=>{const n=parseInt(h.slice(1),16);return .299*(n>>16)+.587*(n>>8&255)+.114*(n&255)>150?'#2E2D48':'#ffffff'};
 for(const[k,def]of Object.entries({bg:'#F6EEE8',b:'#404d79',q:'#bc8694',s:'#ebae67'})){const el=$('c'+k),set=v=>{const s=document.documentElement.style;s.setProperty('--'+k,v);s.setProperty('--'+k+'t',ink(v))};el.value=localStorage.getItem('c'+k)||def;set(el.value);el.oninput=()=>{localStorage.setItem('c'+k,el.value);set(el.value)}}
