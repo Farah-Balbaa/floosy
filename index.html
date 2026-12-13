@@ -18,29 +18,34 @@ nav button{background:#FFFAF6;color:#625A74;font-size:13px;padding:0}nav button.
 .note{background:#EBDFE9;color:#2E2D48;min-height:70px;padding:14px 10px;border-radius:4px 4px 16px 4px;transform:rotate(-2deg)}.note:nth-child(even){background:#F9E1C4;transform:rotate(2deg)}
 table{width:100%;border-collapse:collapse;background:#FFFAF6;border-radius:14px;font-size:14px;text-align:center}td,th{padding:8px;border-bottom:1px solid #E5D3CC}
 dialog{border:0;border-radius:24px;background:#FFFAF6;color:#464565;width:85%}
+body{background-color:var(--bg)}button,nav button.on{background:var(--b);color:var(--bt)}nav button{font-size:12px}
+#ask{background:var(--s);color:var(--st)}#ask button{background:#FFFAF6;color:#2E2D48}#qc{background:var(--q);color:var(--qt)}
+#goal{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;align-items:flex-start}#goal>div{flex:0 0 100%;scroll-snap-align:center;text-align:center}
+.bar{height:8px;border-radius:9px;background:var(--b);margin:0 0 10px}
 </style></head><body>
 <h1>✦ فلوسي</h1>
-<div id="ask" class="card" hidden><p id="msg"></p><button style="background:#404D79E0" onclick="sync()">أيوه، حمّليها</button><button onclick="ask.hidden=true">بعدين</button></div>
-<section id="home"><p>أهلاً بيكي، خطوة صغيرة النهارده بتفرق</p><svg class="arch" viewBox="0 0 346 70" preserveAspectRatio="none" aria-hidden="true"><path d="M0 70C0 28 104 40 173 0C242 40 346 28 346 70Z" fill="#8A89CAE0"/></svg><div class="hero" style="background:#8A89CAE0">حديث اليوم<p id="hd" style="font:700 25px/1.8 'El Messiri',serif;color:#2e2d48"></p><small id="hs"></small></div>
+<div id="ask" class="card" hidden><p id="msg"></p><button onclick="sync()">أيوه، حمّليها</button><button onclick="ask.hidden=true">بعدين</button></div>
+<section id="home"><p>أهلاً بيكي، خطوة صغيرة النهارده بتفرق</p><svg class="arch" viewBox="0 0 346 70" preserveAspectRatio="none" aria-hidden="true"><path d="M0 70C0 28 104 40 173 0C242 40 346 28 346 70Z" style="fill:var(--q)"/></svg><div class="hero" id="qc">حديث اليوم<p id="hd" style="font:700 25px/1.8 'El Messiri',serif"></p><small id="hs"></small></div>
 <div class="card"><b>فكرة النهارده</b><p id="tip"></p></div>
 <button style="font:700 18px 'El Messiri',serif" onclick="go('padd')">سجّلي معاملة</button><button onclick="sync()">مزامنة</button>
-<details><summary>الإعدادات</summary><input id="url" placeholder="رابط Apps Script"><input id="key" placeholder="المفتاح"></details></section>
+<details><summary>الإعدادات</summary><input id="url" placeholder="رابط Apps Script"><input id="key" placeholder="المفتاح"><label>لون الخلفية<input type="color" id="cbg"></label><label>لون الأزرار<input type="color" id="cb"></label><label>لون كارت الحديث<input type="color" id="cq"></label><label>لون رسالة التحميل<input type="color" id="cs"></label></details></section>
 <section id="padd" hidden><h2>معاملة جديدة</h2><form id="f">
 <select name="type"><option>مصروف</option><option>دخل</option></select>
-<input name="amount" type="number" inputmode="decimal" step="any" min="0" placeholder="المبلغ">
+<input name="amount" inputmode="decimal" placeholder="المبلغ">
 <label>الحساب<select name="acct"></select></label>
-<select name="pick"></select><input name="what" placeholder="اكتبي الجديد" hidden>
+<select name="pick"></select><button type="button" data-x="0">شيلي المختار من الليست</button><input name="what" placeholder="اكتبي الجديد" hidden>
 <select name="isprod"><option value="no">مش منتج</option><option value="yes">منتج</option></select>
 <div id="prod" hidden><input name="cat" placeholder="Category"><input name="pname" placeholder="ProductName"></div>
-<details><summary>مبلغ معلّق</summary><input name="pend" type="number" step="any" placeholder="المبلغ"><input name="pdet" placeholder="التفاصيل"><input name="payer" placeholder="مين هيدفع"></details>
-<details><summary>تحويش</summary><input name="sav" type="number" step="any" placeholder="المبلغ"><select name="card"></select></details>
+<details><summary>مبلغ معلّق</summary><input name="pend" inputmode="decimal" placeholder="المبلغ"><input name="pdet" placeholder="التفاصيل"><select name="who"></select><button type="button" data-x="1">شيلي المختار من الليست</button><input name="payer" placeholder="اكتبي الاسم" hidden></details>
+<details><summary>تحويش</summary><input name="sav" inputmode="decimal" placeholder="المبلغ"><select name="card"></select></details>
 <input name="date" type="date" required>
-<button>احفظي المعاملة</button></form></section>
+<button>احفظي المعاملة</button></form><div id="recent" class="card"></div></section>
 <section id="pjar" hidden><h2>برطماني</h2><div id="goal"></div><h2>تضحياتي</h2><div id="board" class="board"></div><button id="newnote">ضيفي ورقة</button><h2>أهدافي</h2><table id="hist"></table></section>
-<section id="money" hidden><svg class="arch" viewBox="0 0 346 70" preserveAspectRatio="none" aria-hidden="true"><path d="M0 70C0 28 104 40 173 0C242 40 346 28 346 70Z" fill="#404d79"/></svg><div class="hero" style="background:#404d79">الإجمالي<p id="total" dir="ltr" style="font:700 44px 'El Messiri',serif;margin:4px"></p></div><div id="accs" class="card"></div><div id="bal" class="card"></div></section>
+<section id="money" hidden><svg class="arch" viewBox="0 0 346 70" preserveAspectRatio="none" aria-hidden="true"><path d="M0 70C0 28 104 40 173 0C242 40 346 28 346 70Z" fill="#404d79"/></svg><div class="hero" style="background:#404d79">الكاش<p id="total" dir="ltr" style="font:700 44px 'El Messiri',serif;margin:4px"></p>الفلوس اللي في الكروت<p id="tcard" dir="ltr" style="font:700 36px 'El Messiri',serif;margin:4px"></p></div><div id="accs" class="card"></div><div id="bal" class="card"></div></section>
+<section id="stats" hidden><h2>فلوسي رايحة وجاية منين</h2><select id="am"></select><select id="ay"></select><div id="charts"></div></section>
 <section id="tx" hidden><h2>المعاملات</h2><select id="fm"></select><select id="fy"></select><select id="ft"><option>الكل</option><option>دخل</option><option>مصروف</option></select><div id="sum" class="card"></div><div id="list" class="card"></div></section>
-<dialog id="dlg"><p>الفلوس اللي في البرطمان تروح فين؟</p><button onclick="end(false)">تفضل للهدف الجديد</button><select id="tocard"></select><button onclick="end(true)">حوّليها للتحويش ده</button><button onclick="dlg.close()">رجوع</button></dialog>
-<nav id="nav"><button data-p="home" class="on">الرئيسية</button><button data-p="pjar">البرطمان</button><button data-p="padd">＋ سجّلي</button><button data-p="money">فلوسي</button><button data-p="tx">المعاملات</button></nav>
+<dialog id="dlg"><p id="dt"></p><input id="dv" inputmode="decimal" placeholder="المبلغ"><select id="dto"></select><button id="dok">تمام</button><button onclick="dlg.close()">رجوع</button></dialog>
+<nav id="nav"><button data-p="home" class="on">الرئيسية</button><button data-p="pjar">البرطمان</button><button data-p="padd">＋ سجّلي</button><button data-p="money">فلوسي</button><button data-p="tx">المعاملات</button><button data-p="stats">تحليل</button></nav>
 <script>
 const ACC=['كاش','YellowCard','Meza','QNBebsata'];
 const $=i=>document.getElementById(i),load=k=>JSON.parse(localStorage.getItem(k)||'{}');
@@ -55,18 +60,19 @@ function save(){localStorage.setItem('r2',JSON.stringify(rows));localStorage.set
 function offer(){const n=Object.keys(dirty).length;ask.hidden=!(n&&navigator.onLine);msg.textContent='فيه '+n+' تغييرات مستنية، أحمّلها؟'}
 function put(r){r[15]=String(Date.now());rows[r[0]]=r;dirty[r[0]]=r[15];save();render();offer()}
 f.onsubmit=ev=>{ev.preventDefault();const d=Object.fromEntries(new FormData(f)),x=d.type==='مصروف',c=s=>s.replace(/\s+/g,' ').trim();
+for(const k of ['amount','pend','sav'])if(d[k]){const n=num(d[k]);if(!(n>=0))return alert('المبلغ مش صح');d[k]=String(n)}
 if(!d.amount&&!d.pend&&!d.sav)return alert('اكتبي مبلغ');
 const p=d.isprod==='yes';
-const what=c(d.pick==='__new'?d.what:d.pick);
-put([Date.now().toString(36)+Math.random().toString(36).slice(2),d.date.slice(0,7),x?'0':d.amount||'0',x?d.amount||'0':'0',d.pend,c(d.pdet),c(d.payer),x?'':what,x?what:'',d.isprod,p?c(d.cat):'',p?c(d.pname):'',d.sav,d.sav?d.card:'',d.acct,'','0']);
-f.reset();f.date.value=today();prod.hidden=true;f.what.hidden=true;fillPick();go('home')};
+const what=c(d.pick==='__new'?d.what:d.pick),who=c(d.who==='__new'?d.payer:d.who);gone=gone.filter(g=>g!==(x?8:7)+'|'+what&&g!=='6|'+who);keep('gone',gone);
+put([Date.now().toString(36)+Math.random().toString(36).slice(2),d.date.slice(0,7),x?'0':d.amount||'0',x?d.amount||'0':'0',d.pend,c(d.pdet),who,x?'':what,x?what:'',d.isprod,p?c(d.cat):'',p?c(d.pname):'',d.sav,d.sav?d.card:'',d.acct,'','0']);
+f.reset();f.date.value=today();prod.hidden=true;f.what.hidden=f.payer.hidden=true;fillPick();go('home')};
 function del(id){if(confirm('تمسحي المعاملة؟')){const r=[...rows[id]];r[16]='1';put(r)}}
 async function sync(){const url=$('url').value,key=$('key').value;
 if(!url||!key)return alert('حطي الرابط والمفتاح في الإعدادات');
 const sent={...dirty};
 try{const res=await(await fetch(url.trim(),{method:'POST',body:[key.trim(),...Object.values(rows).map(r=>r.join('\t'))].join('\n')})).text();
 const L=res.split('\n');if(L[0]!=='OK')throw res==='ERR'?'المفتاح غلط':new DOMParser().parseFromString(res,'text/html').body.textContent.trim().slice(0,150);
-for(const l of L.slice(1)){const r=l.split('\t');if(r.length===17&&(!rows[r[0]]||+r[15]>=+rows[r[0]][15]))rows[r[0]]=r}
+for(const l of L.slice(1)){const r=l.split('\t');if(r.length===17&&(!rows[r[0]]||+r[15]>=+rows[r[0]][15])){if(r[1].includes('-'))for(const i of [2,3,4,12])if(r[i])r[i]=String(num(r[i])||0);rows[r[0]]=r}}
 for(const id in sent)if(dirty[id]===sent[id])delete dirty[id];
 save();render();offer();alert('اتحمّلت')}catch(e){alert('مانفعش التحميل: '+(e.message||e))}}
 
@@ -83,45 +89,70 @@ const goals=()=>recs('goal').map(r=>({r,name:r[2],amt:+r[3],m:+r[4],st:r[5],y:+r
 const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2);
 function newRec(kind,...v){const a=[newId(),kind,...v];while(a.length<15)a.push('');a.push('','0');put(a)}
 const clean=t=>t.replace(/\s+/g,' ').trim();
-function setSt(st){const r=[...active().r];r[5]=st;put(r)}
+function setSt(g,st){const r=[...g.r];r[5]=st;put(r)}
 const fmt=v=>Math.round(v).toLocaleString('en'),active=()=>goals().find(g=>g.st==='شغال');
 const row=(a,v,extra='')=>'<div class="row"><p>'+a+'</p><b dir="ltr">'+v+'</b>'+extra+'</div>';
 function addSav(v,card){put([Date.now().toString(36)+Math.random().toString(36).slice(2),today().slice(0,7),'0','0','','','','','','no','','',String(v),card,'','','0'])}
-tocard.innerHTML=opts(ACC);
 fm.innerHTML='<option value="">كل الشهور</option>'+[...Array(12)].map((_,i)=>'<option value="'+String(i+1).padStart(2,'0')+'">شهر '+(i+1)+'</option>').join('');
 fm.value=today().slice(5,7);fm.onchange=fy.onchange=ft.onchange=()=>render();
-function fillPick(){const inc=f.type.value==='دخل',i=inc?7:8,n={},old=f.pick.value;
-for(const r of Object.values(rows))if(r[16]!=='1'&&r[1].includes('-')&&r[i])n[r[i]]=(n[r[i]]||0)+1;
-f.pick.innerHTML='<option value="">'+(inc?'اختاري مصدر الدخل':'اختاري سبب المصروف')+'</option>'+Object.keys(n).sort((a,b)=>n[b]-n[a]).map(v=>'<option value="'+esc(v)+'">'+esc(v)+'</option>').join('')+'<option value="__new">+ حاجة جديدة</option>';
-if(old==='__new'||n[old])f.pick.value=old;f.what.hidden=f.pick.value!=='__new'}
-f.type.onchange=fillPick;f.pick.onchange=()=>{f.what.hidden=f.pick.value!=='__new';if(!f.what.hidden)f.what.focus()};
+let gone=L('gone'),act=[];
+const lists=()=>[[f.pick,f.what,f.type.value==='دخل'?7:8,f.type.value==='دخل'?'اختاري مصدر الدخل':'اختاري سبب المصروف'],[f.who,f.payer,6,'مين هيدفع؟']];
+function fillPick(){for(const[sel,inp,i,t]of lists()){const old=sel.value,v=[...new Set(Object.values(rows).filter(r=>r[16]!=='1'&&r[1].includes('-')&&r[i]&&!gone.includes(i+'|'+r[i])).map(r=>r[i]))].sort((a,b)=>a.localeCompare(b,'ar'));
+sel.innerHTML='<option value="">'+t+'</option>'+v.map(a=>'<option value="'+esc(a)+'">'+esc(a)+'</option>').join('')+'<option value="__new">+ حاجة جديدة</option>';
+if(old==='__new'||v.includes(old))sel.value=old;inp.hidden=sel.value!=='__new'}}
+f.type.onchange=fillPick;f.pick.onchange=f.who.onchange=()=>fillPick();
+f.onclick=e=>{const k=e.target.dataset.x;if(!k)return;const[sel,,i]=lists()[k];if(!sel.value||sel.value==='__new')return alert('اختاري الاسم من الليست الأول');gone.push(i+'|'+sel.value);keep('gone',gone);sel.value='';fillPick()};
 function render(){fillPick();const live=Object.values(rows).filter(r=>r[16]!=='1'&&r[1].includes('-')),s={};
 for(const r of live)if(+r[12])s[r[13]]=(s[r[13]]||0)+ +r[12];
-jarNow=s['البرطمان']||0;let tot=0;
-accs.innerHTML='<b>فلوسي فين</b>'+ACC.map(a=>{const[v,t]=base[a]||[0,0];const n=live.filter(r=>r[14]===a&&+r[15]>t).reduce((x,r)=>x+ +r[2]- +r[3],v);tot+=n;return row(a,fmt(n),'<button data-a="'+a+'">عدّلي</button>')}).join('');
-total.textContent=fmt(tot);
+jarNow=s['البرطمان']||0;const tot=[0,0];
+accs.innerHTML='<b>فلوسي فين</b>'+ACC.map(a=>{const[v,t]=base[a]||[0,0];const n=live.filter(r=>r[14]===a&&+r[15]>t).reduce((x,r)=>x+ +r[2]- +r[3],v);tot[a==='كاش'?0:1]+=n;return row(a,fmt(n),'<button data-a="'+a+'">عدّلي</button>')}).join('');
+total.textContent=fmt(tot[0]);tcard.textContent=fmt(tot[1]);
 bal.innerHTML='<b>التحويش</b>'+Object.entries(s).map(([a,v])=>row(esc(a),fmt(v))).join('')+row('<b>كل التحويش</b>',fmt(Object.values(s).reduce((a,b)=>a+b,0)));
-const g=active();
-if(!g)goal.innerHTML='<div class="card"><input id="gn" placeholder="هدفك إيه؟"><input id="ga" type="number" placeholder="المبلغ"><input id="gm" type="number" placeholder="المدة بالشهور"><button onclick="newGoal()">ابدئي الهدف</button></div>';
-else{const p=Math.max(0,Math.min(1,jarNow/g.amt)),now=new Date(),left=Math.max(1,g.m-((now.getFullYear()-g.y)*12+now.getMonth()-g.mo));
-goal.innerHTML='<div style="text-align:center"><h2>'+esc(g.name)+'</h2><svg viewBox="0 0 200 228" width="200"><clipPath id="j"><rect x="28" y="40" width="144" height="184" rx="40"/></clipPath><rect x="58" y="4" width="84" height="24" rx="8" fill="#404d79"/><rect x="28" y="40" width="144" height="184" rx="40" fill="#FFFAF6"/><rect clip-path="url(#j)" x="28" y="'+(224-184*p)+'" width="144" height="'+184*p+'" fill="#bc8694"/><rect x="28" y="40" width="144" height="184" rx="40" fill="none" stroke="#404d79" stroke-width="3"/><text x="100" y="130" text-anchor="middle" font-size="40" fill="#2E2D48">'+Math.round(p*100)+'%</text></svg><p>'+fmt(jarNow)+' من '+fmt(g.amt)+'، محتاجة '+fmt(Math.max(0,g.amt-jarNow)/left)+' في الشهر</p><button onclick="fill()">حطي في البرطمان</button><button onclick="done()">الهدف اتحقق</button><button onclick="dlg.showModal()">إلغاء الهدف</button></div>'}
+act=goals().filter(g=>g.st==='شغال').reverse();const at=goal.scrollLeft,now=new Date();
+goal.innerHTML=act.map((g,i)=>{const v=jarBal(g),p=Math.max(0,Math.min(1,v/g.amt)),left=Math.max(1,g.m-((now.getFullYear()-g.y)*12+now.getMonth()-g.mo));
+const b=(a,t)=>'<button data-a="'+a+'" data-i="'+i+'">'+t+'</button>';
+return '<div><h2>'+esc(g.name)+' ('+(i+1)+'/'+act.length+')</h2><svg viewBox="0 0 200 228" width="200"><clipPath id="j'+i+'"><rect x="28" y="40" width="144" height="184" rx="40"/></clipPath><rect x="58" y="4" width="84" height="24" rx="8" fill="#404d79"/><rect x="28" y="40" width="144" height="184" rx="40" fill="#FFFAF6"/><rect clip-path="url(#j'+i+')" x="28" y="'+(224-184*p)+'" width="144" height="'+184*p+'" fill="#bc8694"/><rect x="28" y="40" width="144" height="184" rx="40" fill="none" stroke="#404d79" stroke-width="3"/><text x="100" y="130" text-anchor="middle" font-size="40" fill="#2E2D48">'+Math.round(p*100)+'%</text></svg><p>'+fmt(v)+' من '+fmt(g.amt)+'، محتاجة '+fmt(Math.max(0,g.amt-v)/left)+' في الشهر</p>'+b('put','حطي فلوس')+b('move','انقلي لبرطمان تاني')+b('done','الهدف اتحقق')+b('cancel','إلغاء الهدف')+live.filter(r=>r[13]===key(g)).sort((a,c)=>c[15]-a[15]).slice(0,5).map(r=>row(esc(r[1]),r[12],'<button data-del="'+esc(r[0])+'">مسح</button>')).join('')+'</div>'}).join('')+'<div class="card"><h2>برطمان جديد</h2><input id="gn" placeholder="هدفك إيه؟"><input id="ga" inputmode="decimal" placeholder="المبلغ"><input id="gm" inputmode="numeric" placeholder="المدة بالشهور"><button onclick="newGoal()">ابدئي الهدف</button></div>';
+goal.scrollLeft=at;
 board.innerHTML=recs('note').map(r=>'<div class="note" data-id="'+esc(r[0])+'">'+esc(r[2])+'</div>').join('');
-hist.innerHTML='<tr><th>الهدف</th><th>المبلغ</th><th>المدة</th><th>الحالة</th></tr>'+goals().map(g=>'<tr><td>'+esc(g.name)+'</td><td>'+fmt(g.amt)+'</td><td>'+g.m+' شهور</td><td>'+g.st+'</td></tr>').join('');
+hist.innerHTML='<tr><th>الهدف</th><th>المبلغ</th><th>المدة</th><th>الحالة</th><th></th></tr>'+goals().map(g=>'<tr><td>'+esc(g.name)+'</td><td>'+fmt(g.amt)+'</td><td>'+g.m+' شهور</td><td>'+g.st+'</td><td><button data-del="'+esc(g.r[0])+'">مسح</button></td></tr>').join('');
 const ys=[...new Set([today().slice(0,4),...live.map(r=>r[1].slice(0,4))])].sort(),y=fy.value||today().slice(0,4);fy.innerHTML=opts(ys);fy.value=y;
 const sel=live.filter(r=>r[1].startsWith(y)&&(!fm.value||r[1].slice(5)===fm.value)&&(ft.value==='الكل'||+r[ft.value==='دخل'?2:3]));
 const inc=sel.reduce((a,r)=>a+ +r[2],0),out=sel.reduce((a,r)=>a+ +r[3],0);
 sum.innerHTML=row('دخل',fmt(inc))+row('مصروف',fmt(out))+row('الصافي',fmt(inc-out));
-list.innerHTML=sel.sort((a,c)=>c[15]-a[15]).map(r=>row(esc(r[7]||r[8]||r[5]||'تحويش')+'<br><small>'+esc(r[14]||r[13]||'')+'</small>',+r[2]?'+'+r[2]:+r[3]?'-'+r[3]:esc(r[12]||r[4]),'<button data-id="'+esc(r[0])+'">مسح</button>')).join('')}
-function newGoal(){if(!gn.value||!(+ga.value>0)||!(+gm.value>0))return alert('كملي بيانات الهدف');const d=new Date();newRec('goal',clean(gn.value),ga.value,gm.value,'شغال',d.getFullYear(),d.getMonth())}
-function fill(){const v=+prompt('هتحطي كام؟');if(v>0)addSav(v,'البرطمان')}
-function done(){if(!confirm('مبروك! أقفل الهدف وأفضي البرطمان؟'))return;const v=jarNow;setSt('اتحقق');if(v)addSav(-v,'البرطمان')}
-function end(move){const v=jarNow;setSt('اتلغى');dlg.close();if(move&&v){addSav(-v,'البرطمان');addSav(v,tocard.value)}}
+const item=r=>row(esc(r[7]||r[8]||r[5]||'تحويش')+'<br><small>'+esc(r[1]+' '+(r[14]||r[13]||''))+'</small>',+r[2]?'+'+r[2]:+r[3]?'-'+r[3]:esc(r[12]||r[4]),'<button data-id="'+esc(r[0])+'">مسح</button>');
+list.innerHTML=sel.sort((a,c)=>c[15]-a[15]).map(item).join('');
+recent.innerHTML='<b>آخر اللي سجلتيه</b>'+[...live].sort((a,c)=>c[15]-a[15]).slice(0,5).map(item).join('');
+const yy=ay.value||y;ay.innerHTML=opts(ys);ay.value=ys.includes(yy)?yy:y;
+const Y=live.filter(r=>r[1].startsWith(ay.value)),A=Y.filter(r=>!am.value||r[1].slice(5)===am.value),I=sm(A,2),O=sm(A,3);
+charts.innerHTML='<div class="card">'+row('دخل',fmt(I))+row('مصروف',fmt(O))+row('الصافي',fmt(I-O))+row('نسبة التحويش من الدخل',I?Math.round(sm(A,12)/I*100)+'%':'-')+'</div>'+bars('رايحة فين',group(A,8,3))+bars('جاية منين',group(A,7,2))+bars('بتدفعي من',group(A,14,3))+bars('المنتجات حسب الفئة',group(A.filter(r=>r[10]),10,3))+bars('المصروف شهر بشهر',group(Y,1,3),1)+bars('الدخل شهر بشهر',group(Y,1,2),1)}
+const sm=(a,i)=>a.reduce((x,r)=>x+ +r[i],0);
+const group=(a,k,v)=>a.reduce((o,r)=>{if(+r[v]){const n=r[k]||'غير محدد';o[n]=(o[n]||0)+ +r[v]}return o},{});
+function bars(t,o,byKey){const e=Object.entries(o).sort(byKey?(a,b)=>a[0].localeCompare(b[0]):(a,b)=>b[1]-a[1]),max=Math.max(1,...e.map(x=>x[1])),all=e.reduce((a,x)=>a+x[1],0);
+return '<div class="card"><b>'+t+'</b>'+(e.map(([k,v])=>row(esc(k),fmt(v)+(byKey?'':' · '+Math.round(v/all*100)+'%'))+'<div class="bar" style="width:'+v/max*100+'%"></div>').join('')||'<p>مفيش بيانات</p>')+'</div>'}
+const key=g=>'برطمان '+g.name;
+function jarBal(g){return sm(Object.values(rows).filter(r=>r[16]!=='1'&&(r[13]===key(g)||(g.r[0]===act[0].r[0]&&r[13]==='البرطمان'))),12)}
+const num=t=>+String(t).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace('٫','.').replace(/[,٬\s]/g,'');
+function box(title,amount,options,cb){dt.textContent=title;dv.value='';dv.hidden=!amount;dto.hidden=!options;dto.innerHTML=(options||[]).map(([v,t])=>'<option value="'+esc(v)+'">'+esc(t)+'</option>').join('');
+dok.onclick=()=>{const n=num(dv.value);if(amount&&!(n>0))return alert('اكتبي مبلغ صح');dlg.close();cb(n,dto.value)};dlg.showModal()}
+function newGoal(){const a=num(ga.value),m=num(gm.value),n=clean(gn.value),d=new Date();if(!n||!(a>0)||!(m>0))return alert('كملي بيانات الهدف');if(act.some(g=>g.name===n))return alert('فيه برطمان بنفس الاسم');newRec('goal',n,a,m,'شغال',d.getFullYear(),d.getMonth())}
+goal.onclick=e=>{const d=e.target.dataset;if(d.del)return del(d.del);if(!d.a)return;const g=act[d.i],v=jarBal(g),others=act.filter(o=>o!==g).map(o=>[key(o),o.name]);
+const old=sm(Object.values(rows).filter(r=>r[16]!=='1'&&r[13]==='البرطمان'),12),fix=()=>{if(old&&d.i==='0'){addSav(-old,'البرطمان');addSav(old,key(g))}};
+const move=(n,to)=>{addSav(-n,key(g));addSav(n,to)};
+if(d.a==='put')box('هتحطي كام في '+g.name+'؟',1,null,n=>addSav(n,key(g)));
+if(d.a==='move'){if(!others.length)return alert('اعملي برطمان تاني الأول');box('انقلي من '+g.name,1,others,(n,to)=>{if(n>v)return alert('أكتر من اللي في البرطمان');fix();move(n,to)})}
+if(d.a==='done')box('مبروك! أقفل الهدف وأفضي البرطمان؟',0,null,()=>{fix();setSt(g,'اتحقق');if(v)addSav(-v,key(g))});
+if(d.a==='cancel')box('إلغاء '+g.name+'. الـ '+fmt(v)+' تروح فين؟',0,[['البرطمان','تفضل في البرطمان'],...others,...ACC.map(a=>[a,'تحويش '+a])],(n,to)=>{fix();setSt(g,'اتلغى');if(v)move(v,to)})};
+hist.onclick=e=>{const id=e.target.dataset.del;if(id)del(id)};
+am.innerHTML=fm.innerHTML;am.value='';am.onchange=ay.onchange=()=>render();
+const ink=h=>{const n=parseInt(h.slice(1),16);return .299*(n>>16)+.587*(n>>8&255)+.114*(n&255)>150?'#2E2D48':'#ffffff'};
+for(const[k,def]of Object.entries({bg:'#F6EEE8',b:'#404d79',q:'#bc8694',s:'#ebae67'})){const el=$('c'+k),set=v=>{const s=document.documentElement.style;s.setProperty('--'+k,v);s.setProperty('--'+k+'t',ink(v))};el.value=localStorage.getItem('c'+k)||def;set(el.value);el.oninput=()=>{localStorage.setItem('c'+k,el.value);set(el.value)}}
 newnote.onclick=()=>{const n=prompt('هتتنازلي عن إيه؟');if(n)newRec('note',clean(n))};
 board.onclick=e=>{const id=e.target.dataset.id;if(id&&confirm('أشيل الورقة؟')){const r=[...rows[id]];r[16]='1';put(r)}};
-accs.onclick=e=>{const a=e.target.dataset.a;if(!a)return;const v=prompt('الرصيد الفعلي دلوقتي في '+a);if(v!==null&&v!==''&&!isNaN(v)){base[a]=[+v,Date.now()];localStorage.setItem('base',JSON.stringify(base));render()}};
+accs.onclick=e=>{const a=e.target.dataset.a;if(!a)return;const v=prompt('الرصيد الفعلي دلوقتي في '+a);if(v!==null&&v.trim()!==''&&!isNaN(num(v))){base[a]=[num(v),Date.now()];localStorage.setItem('base',JSON.stringify(base));render()}};
 list.onclick=e=>{if(e.target.dataset.id)del(e.target.dataset.id)};
 addEventListener('online',offer);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+recent.onclick=list.onclick;
 for(const n of L('notes'))newRec('note',n);
 for(const g of L('goals').reverse())newRec('goal',g.name,g.amt,g.m,g.st,g.y,g.mo);
 localStorage.removeItem('notes');localStorage.removeItem('goals');
