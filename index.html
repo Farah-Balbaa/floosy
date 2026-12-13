@@ -33,7 +33,7 @@ const opts=a=>a.map(x=>'<option>'+x+'</option>').join('');
 const esc=s=>s.replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 f.from.innerHTML=f.to.innerHTML=opts(ACC);f.cat.innerHTML=opts(CAT);
 f.date.value=new Date().toLocaleDateString('en-CA');
-for(const i of ['url','key']){$(i).value=localStorage[i]||'';$(i).onchange=e=>localStorage[i]=e.target.value.trim()}
+for(const i of ['url','key']){$(i).value=localStorage.getItem(i)||'';$(i).oninput=e=>localStorage.setItem(i,e.target.value.trim())}
 function show(){const t=f.type.value;fromL.hidden=t==='دخل';toL.hidden=t==='مصروف';catL.hidden=t==='تحويل'}
 f.type.onchange=show;
 function save(){localStorage.rows=JSON.stringify(rows);localStorage.dirty=JSON.stringify(dirty)}
@@ -54,10 +54,10 @@ async function sync(){const url=$('url').value,key=$('key').value;
 if(!url||!key)return alert('حطي الرابط والمفتاح في الإعدادات');
 const sent={...dirty};
 try{const res=await(await fetch(url.trim(),{method:'POST',body:[key.trim(),...Object.values(rows).map(r=>r.join('\t'))].join('\n')})).text();
-const L=res.split('\n');if(L[0]!=='OK')throw 0;
+const L=res.split('\n');if(L[0]!=='OK')throw res==='ERR'?'المفتاح غلط':new DOMParser().parseFromString(res,'text/html').body.textContent.trim().slice(0,150);
 for(const l of L.slice(3)){const r=l.split('\t');if(r.length===10&&(!rows[r[0]]||+r[8]>=+rows[r[0]][8]))rows[r[0]]=r}
 for(const id in sent)if(dirty[id]===sent[id])delete dirty[id];
-save();render();offer();alert('اتحمّلت')}catch(e){alert('مانفعش التحميل، اتأكدي من النت والإعدادات')}}
+save();render();offer();alert('اتحمّلت')}catch(e){alert('مانفعش التحميل: '+(e.message||e))}}
 addEventListener('online',offer);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 show();render();offer();
