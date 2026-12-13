@@ -1,0 +1,64 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#404d79"><link rel="manifest" href="manifest.json"><title>فلوسي</title>
+<link href="https://fonts.googleapis.com/css2?family=El+Messiri:wght@700&family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0 auto;max-width:460px;padding:20px;color:#464565;font:16px Tajawal,sans-serif;background:#F6EEE8 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60'%3E%3Cpath d='M18 18h24v24H18zM30 13 47 30 30 47 13 30zM30 0v13M30 47v13M0 30h13M47 30h13' fill='none' stroke='%2390779e' stroke-opacity='.25'/%3E%3C/svg%3E")}
+h1{font-family:'El Messiri',serif}
+input,select,button{box-sizing:border-box;width:100%;min-height:48px;margin:5px 0;border:1px solid #cea297;border-radius:16px;padding:0 12px;background:#FFFAF6;color:#464565;font:inherit}
+button{background:#404d79;color:#fff;border:0;font-weight:700}
+[hidden]{display:none}
+.card{background:#FFFAF6;border-radius:18px;padding:10px 14px;margin:10px 0}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.row button{width:auto;min-height:36px;background:#EBDFE9;color:#464565}
+</style></head><body>
+<h1>✦ فلوسي</h1>
+<div id="ask" class="card" hidden><p id="msg"></p><button onclick="sync()">أيوه، حمّليها</button><button onclick="ask.hidden=true">بعدين</button></div>
+<form id="f">
+<select name="type"><option>مصروف</option><option>دخل</option><option>تحويل</option></select>
+<input name="amount" type="number" inputmode="decimal" step="any" min="0.01" required placeholder="المبلغ">
+<label id="fromL">من<select name="from"></select></label>
+<label id="toL">إلى<select name="to"></select></label>
+<label id="catL">التصنيف<select name="cat"></select></label>
+<input name="date" type="date" required>
+<input name="note" placeholder="ملاحظة">
+<button>احفظي المعاملة</button></form>
+<div id="bal" class="card"></div><div id="list" class="card"></div>
+<button onclick="sync()">مزامنة</button>
+<details><summary>الإعدادات</summary><input id="url" placeholder="رابط Apps Script"><input id="key" placeholder="المفتاح"></details>
+<script>
+const ACC=['كاش','كارت البنك','كارت التوفير','محفظة الموبايل','البرطمان'];
+const CAT=['أكل وشرب','مواصلات','فواتير','لبس','صحة','مرتب','رصيد البداية','أخرى'];
+const $=i=>document.getElementById(i),load=k=>JSON.parse(localStorage[k]||'{}');
+let rows=load('rows'),dirty=load('dirty');
+const opts=a=>a.map(x=>'<option>'+x+'</option>').join('');
+const esc=s=>s.replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+f.from.innerHTML=f.to.innerHTML=opts(ACC);f.cat.innerHTML=opts(CAT);
+f.date.value=new Date().toLocaleDateString('en-CA');
+for(const i of ['url','key']){$(i).value=localStorage[i]||'';$(i).onchange=e=>localStorage[i]=e.target.value.trim()}
+function show(){const t=f.type.value;fromL.hidden=t==='دخل';toL.hidden=t==='مصروف';catL.hidden=t==='تحويل'}
+f.type.onchange=show;
+function save(){localStorage.rows=JSON.stringify(rows);localStorage.dirty=JSON.stringify(dirty)}
+function offer(){const n=Object.keys(dirty).length;ask.hidden=!(n&&navigator.onLine);msg.textContent='فيه '+n+' تغييرات مستنية، أحمّلها؟'}
+function put(r){r[8]=String(Date.now());rows[r[0]]=r;dirty[r[0]]=r[8];save();render();offer()}
+f.onsubmit=e=>{e.preventDefault();const d=new FormData(f),t=d.get('type');
+const from=t==='دخل'?'':d.get('from'),to=t==='مصروف'?'':d.get('to');
+if(from===to)return alert('اختاري حسابين مختلفين');
+put([Date.now().toString(36)+Math.random().toString(36).slice(2),d.get('date'),t,d.get('amount'),from,to,t==='تحويل'?'':d.get('cat'),d.get('note').replace(/\s+/g,' '),'','0']);
+f.amount.value=f.note.value=''};
+function del(id){if(confirm('تمسحي المعاملة؟')){const r=[...rows[id]];r[9]='1';put(r)}}
+function render(){const live=Object.values(rows).filter(r=>r[9]!=='1'),b={};
+for(const r of live){if(r[4])b[r[4]]=(b[r[4]]||0)-r[3];if(r[5])b[r[5]]=(b[r[5]]||0)+ +r[3]}
+bal.innerHTML='<b>الأرصدة</b>'+Object.entries(b).map(([a,v])=>'<div class="row"><p>'+esc(a)+'</p><b>'+v.toLocaleString('en')+'</b></div>').join('');
+list.innerHTML='<b>آخر المعاملات</b>'+live.sort((a,c)=>c[1].localeCompare(a[1])).slice(0,30).map(r=>'<div class="row"><p>'+esc(r[2]+' '+r[3]+'، '+(r[6]||r[4]+' إلى '+r[5]))+'<br><small>'+esc(r[1])+'</small></p><button data-id="'+esc(r[0])+'">مسح</button></div>').join('')}
+list.onclick=e=>{if(e.target.dataset.id)del(e.target.dataset.id)};
+async function sync(){const url=$('url').value,key=$('key').value;
+if(!url||!key)return alert('حطي الرابط والمفتاح في الإعدادات');
+const sent={...dirty};
+try{const res=await(await fetch(url.trim(),{method:'POST',body:[key.trim(),...Object.values(rows).map(r=>r.join('\t'))].join('\n')})).text();
+const L=res.split('\n');if(L[0]!=='OK')throw 0;
+for(const l of L.slice(3)){const r=l.split('\t');if(r.length===10&&(!rows[r[0]]||+r[8]>=+rows[r[0]][8]))rows[r[0]]=r}
+for(const id in sent)if(dirty[id]===sent[id])delete dirty[id];
+save();render();offer();alert('اتحمّلت')}catch(e){alert('مانفعش التحميل، اتأكدي من النت والإعدادات')}}
+addEventListener('online',offer);
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+show();render();offer();
+</script></body></html>
