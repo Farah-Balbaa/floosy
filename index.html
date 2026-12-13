@@ -111,7 +111,7 @@ bal.innerHTML='<b>التحويش</b>'+Object.entries(s).map(([a,v])=>row(esc(a),
 act=goals().filter(g=>g.st==='شغال').reverse();const at=goal.scrollLeft,now=new Date();
 goal.innerHTML=act.map((g,i)=>{const v=jarBal(g),p=Math.max(0,Math.min(1,v/g.amt)),left=Math.max(1,g.m-((now.getFullYear()-g.y)*12+now.getMonth()-g.mo));
 const b=(a,t)=>'<button data-a="'+a+'" data-i="'+i+'">'+t+'</button>';
-return '<div><h2>'+esc(g.name)+' ('+(i+1)+'/'+act.length+')</h2><svg viewBox="0 0 200 228" width="200"><clipPath id="j'+i+'"><rect x="28" y="40" width="144" height="184" rx="40"/></clipPath><rect x="58" y="4" width="84" height="24" rx="8" fill="#404d79"/><rect x="28" y="40" width="144" height="184" rx="40" fill="#FFFAF6"/><rect clip-path="url(#j'+i+')" x="28" y="'+(224-184*p)+'" width="144" height="'+184*p+'" fill="#bc8694"/><rect x="28" y="40" width="144" height="184" rx="40" fill="none" stroke="#404d79" stroke-width="3"/><text x="100" y="130" text-anchor="middle" font-size="40" fill="#2E2D48">'+Math.round(p*100)+'%</text></svg><p>'+fmt(v)+' من '+fmt(g.amt)+'، محتاجة '+fmt(Math.max(0,g.amt-v)/left)+' في الشهر</p>'+b('put','حطي فلوس')+b('move','انقلي لبرطمان تاني')+b('done','الهدف اتحقق')+b('cancel','إلغاء الهدف')+live.filter(r=>r[13]===key(g)).sort((a,c)=>c[15]-a[15]).slice(0,5).map(r=>row(esc(r[1]),r[12],'<button data-del="'+esc(r[0])+'">مسح</button>')).join('')+'</div>'}).join('')+'<div class="card"><h2>برطمان جديد</h2><input id="gn" placeholder="هدفك إيه؟"><input id="ga" inputmode="decimal" placeholder="المبلغ"><input id="gm" inputmode="numeric" placeholder="المدة بالشهور"><button onclick="newGoal()">ابدئي الهدف</button></div>';
+return '<div><h2>'+esc(g.name)+' ('+(i+1)+'/'+act.length+')</h2><svg viewBox="0 0 200 228" width="200"><clipPath id="j'+i+'"><rect x="28" y="40" width="144" height="184" rx="40"/></clipPath><rect x="58" y="4" width="84" height="24" rx="8" fill="#404d79"/><rect x="28" y="40" width="144" height="184" rx="40" fill="#FFFAF6"/><rect clip-path="url(#j'+i+')" x="28" y="'+(224-184*p)+'" width="144" height="'+184*p+'" fill="#bc8694"/><rect x="28" y="40" width="144" height="184" rx="40" fill="none" stroke="#404d79" stroke-width="3"/><text x="100" y="130" text-anchor="middle" font-size="40" fill="#2E2D48">'+Math.round(p*100)+'%</text></svg><p>'+fmt(v)+' من '+fmt(g.amt)+'، محتاجة '+fmt(Math.max(0,g.amt-v)/left)+' في الشهر</p>'+b('put','حطي فلوس')+b('take','اسحبي فلوس')+b('move','انقلي لبرطمان تاني')+b('done','الهدف اتحقق')+b('cancel','إلغاء الهدف')+live.filter(r=>r[13]===key(g)).sort((a,c)=>c[15]-a[15]).slice(0,5).map(r=>row(esc(r[1]),r[12],'<button data-del="'+esc(r[0])+'">مسح</button>')).join('')+'</div>'}).join('')+'<div class="card"><h2>برطمان جديد</h2><input id="gn" placeholder="هدفك إيه؟"><input id="ga" inputmode="decimal" placeholder="المبلغ"><input id="gm" inputmode="numeric" placeholder="المدة بالشهور"><button onclick="newGoal()">ابدئي الهدف</button></div>';
 goal.scrollLeft=at;
 board.innerHTML=recs('note').map(r=>'<div class="note" data-id="'+esc(r[0])+'">'+esc(r[2])+'</div>').join('');
 hist.innerHTML='<tr><th>الهدف</th><th>المبلغ</th><th>المدة</th><th>الحالة</th><th></th></tr>'+goals().map(g=>'<tr><td>'+esc(g.name)+'</td><td>'+fmt(g.amt)+'</td><td>'+g.m+' شهور</td><td>'+g.st+'</td><td><button data-del="'+esc(g.r[0])+'">مسح</button></td></tr>').join('');
@@ -124,7 +124,26 @@ list.innerHTML=sel.sort((a,c)=>c[15]-a[15]).map(item).join('');
 recent.innerHTML='<b>آخر اللي سجلتيه</b>'+[...live].sort((a,c)=>c[15]-a[15]).slice(0,5).map(item).join('');
 const yy=ay.value||y;ay.innerHTML=opts(ys);ay.value=ys.includes(yy)?yy:y;
 const Y=live.filter(r=>r[1].startsWith(ay.value)),A=Y.filter(r=>!am.value||r[1].slice(5)===am.value),I=sm(A,2),O=sm(A,3);
-charts.innerHTML='<div class="card">'+row('دخل',fmt(I))+row('مصروف',fmt(O))+row('الصافي',fmt(I-O))+row('نسبة التحويش من الدخل',I?Math.round(sm(A,12)/I*100)+'%':'-')+'</div>'+bars('رايحة فين',group(A,8,3))+bars('جاية منين',group(A,7,2))+bars('بتدفعي من',group(A,14,3))+bars('المنتجات حسب الفئة',group(A.filter(r=>r[10]),10,3))+bars('المصروف شهر بشهر',group(Y,1,3),1)+bars('الدخل شهر بشهر',group(Y,1,2),1)}
+const has=r=>(r[drill[0]]||'غير محدد')===drill[1];
+if(drill&&!A.some(has))drill=null;
+const D=drill?A.filter(has):[],T=drill?Y.filter(has):Y,ms=[...new Set(Y.map(r=>r[1]))].sort(),ser=k=>ms.map(m=>sm(T.filter(r=>r[1]===m),k)),k=drill&&drill[0]===7?2:3;
+charts.innerHTML='<div class="row">'+(am.value?'<button data-up="m">رجوع لكل الشهور</button>':'')+(drill?'<button data-up="p">رجوع من التفاصيل</button>':'')+'</div>'
++'<div class="card">'+row('دخل',fmt(I))+row('مصروف',fmt(O))+row('الصافي',fmt(I-O))+row('نسبة التحويش من الدخل',I?Math.round(sm(A,12)/I*100)+'%':'-')+'</div>'
++(drill?'<div class="card"><b>تفاصيل: '+esc(drill[1])+' ('+fmt(sm(D,k))+')</b>'+D.map(item).join('')+'</div>':'')
++line(drill?'تطور '+drill[1]:'الدخل والمصروف مع الوقت',ms,drill?[[k===2?'دخل':'مصروف',ser(k),'#90779e']]:[['دخل',ser(2),'#404d79'],['مصروف',ser(3),'#bc8694']])
++donut('رايحة فين',group(A,8,3),8)+donut('جاية منين',group(A,7,2),7)+donut('بتدفعي من',group(A,14,3),14)+donut('المنتجات حسب الفئة',group(A.filter(r=>r[10]),10,3),10)}
+let drill=null;
+const CLR=['#404d79','#bc8694','#ebae67','#90779e','#cea297'];
+function line(t,ms,ser){if(!ms.length)return '<p>مفيش بيانات</p>';const max=Math.max(1,...ser.flatMap(a=>a[1])),w=300/ms.length,x=i=>10+w*i+w/2,y=v=>130-v/max*105,n=' pointer-events="none" text-anchor="middle" font-size="10"';
+return '<div class="card"><b>'+esc(t)+'</b><div>'+ser.map(a=>'<span style="color:'+a[2]+'">● '+a[0]+'</span> ').join('')+'</div><svg viewBox="0 0 320 160" width="100%" direction="ltr">'
++ms.map((m,i)=>'<rect data-m="'+m.slice(5)+'" x="'+(x(i)-w/2)+'" width="'+w+'" height="160" fill="'+(m.slice(5)===am.value?'#EBDFE9':'transparent')+'"/><text x="'+x(i)+'" y="152"'+n+'>شهر '+(+m.slice(5))+'</text>').join('')
++ser.map(a=>'<polyline fill="none" stroke="'+a[2]+'" stroke-width="3" pointer-events="none" points="'+a[1].map((v,i)=>x(i)+','+y(v)).join(' ')+'"/>'+a[1].map((v,i)=>'<circle pointer-events="none" r="4" fill="'+a[2]+'" cx="'+x(i)+'" cy="'+y(v)+'"/>'+(ms.length<7?'<text x="'+x(i)+'" y="'+(y(v)-7)+'"'+n+'>'+fmt(v)+'</text>':'')).join('')).join('')+'</svg><small>دوسي على شهر عشان تشوفي تفاصيله</small></div>'}
+function donut(t,o,i){const e=Object.entries(o).sort((a,b)=>b[1]-a[1]),all=e.reduce((a,x)=>a+x[1],0);if(!all)return '';
+const tap=k=>' data-f="'+i+'" data-v="'+esc(k)+'"',top=e.length>6?[...e.slice(0,5),['',e.slice(5).reduce((a,x)=>a+x[1],0)]]:e;let c=0;
+const arcs=top.map(([k,v],n)=>{const p=v/all*100,a='<circle cx="21" cy="21" r="15.915" fill="none" stroke-width="8" stroke="'+(k?CLR[n%5]:'#c9bfb8')+'" stroke-dasharray="'+p+' '+(100-p)+'" stroke-dashoffset="'+(25-c)+'"'+(k?tap(k):'')+'/>';c+=p;return a}).join('');
+return '<div class="card"><b>'+t+'</b><svg viewBox="0 0 42 42" width="170" style="display:block;margin:8px auto">'+arcs+'<text x="21" y="23" text-anchor="middle" font-size="6">'+fmt(all)+'</text></svg>'+e.map(([k,v],n)=>'<div class="row"'+tap(k)+'><p><span style="color:'+(n<5||e.length<7?CLR[n%5]:'#c9bfb8')+'">● </span>'+esc(k)+'</p><b dir="ltr">'+fmt(v)+' · '+Math.round(v/all*100)+'%</b></div>').join('')+'</div>'}
+charts.onclick=ev=>{const t=ev.target.closest('[data-f],[data-m],[data-up],[data-id]');if(!t)return;const d=t.dataset;if(d.id)return del(d.id);
+if(d.up==='m')am.value='';if(d.up==='p')drill=null;if(d.m)am.value=am.value===d.m?'':d.m;if(d.f)drill=[+d.f,d.v];render();if(d.f&&charts.scrollIntoView)charts.scrollIntoView()};
 const sm=(a,i)=>a.reduce((x,r)=>x+ +r[i],0);
 const group=(a,k,v)=>a.reduce((o,r)=>{if(+r[v]){const n=r[k]||'غير محدد';o[n]=(o[n]||0)+ +r[v]}return o},{});
 function bars(t,o,byKey){const e=Object.entries(o).sort(byKey?(a,b)=>a[0].localeCompare(b[0]):(a,b)=>b[1]-a[1]),max=Math.max(1,...e.map(x=>x[1])),all=e.reduce((a,x)=>a+x[1],0);
@@ -139,6 +158,7 @@ goal.onclick=e=>{const d=e.target.dataset;if(d.del)return del(d.del);if(!d.a)ret
 const old=sm(Object.values(rows).filter(r=>r[16]!=='1'&&r[13]==='البرطمان'),12),fix=()=>{if(old&&d.i==='0'){addSav(-old,'البرطمان');addSav(old,key(g))}};
 const move=(n,to)=>{addSav(-n,key(g));addSav(n,to)};
 if(d.a==='put')box('هتحطي كام في '+g.name+'؟',1,null,n=>addSav(n,key(g)));
+if(d.a==='take')box('تسحبي كام من '+g.name+'؟',1,null,n=>{if(n>v)return alert('أكتر من اللي في البرطمان');fix();addSav(-n,key(g))});
 if(d.a==='move'){if(!others.length)return alert('اعملي برطمان تاني الأول');box('انقلي من '+g.name,1,others,(n,to)=>{if(n>v)return alert('أكتر من اللي في البرطمان');fix();move(n,to)})}
 if(d.a==='done')box('مبروك! أقفل الهدف وأفضي البرطمان؟',0,null,()=>{fix();setSt(g,'اتحقق');if(v)addSav(-v,key(g))});
 if(d.a==='cancel')box('إلغاء '+g.name+'. الـ '+fmt(v)+' تروح فين؟',0,[['البرطمان','تفضل في البرطمان'],...others,...ACC.map(a=>[a,'تحويش '+a])],(n,to)=>{fix();setSt(g,'اتلغى');if(v)move(v,to)})};
